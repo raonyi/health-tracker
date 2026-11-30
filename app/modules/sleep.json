@@ -1,0 +1,23 @@
+{
+  "id": "sleep",
+  "label": "Sueño",
+  "icon": "😴",
+  "frequency": "daily",
+  "order": 4,
+  "fields": [
+    {
+      "id": "hours",
+      "type": "number",
+      "label": "Horas dormidas",
+      "unit": "h",
+      "min": 0,
+      "max": 16,
+      "step": 0.5,
+      "default": 7,
+      "required": true
+    }
+  ],
+  "charts": [
+    {"field": "hours", "aggregate": "sum", "label": "Horas de sueño", "type": "bar"}
+  ]
+}

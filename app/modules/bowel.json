@@ -1,0 +1,58 @@
+{
+  "id": "bowel",
+  "label": "Baño",
+  "icon": "🚽",
+  "frequency": "event",
+  "order": 2,
+  "fields": [
+    {
+      "id": "bristol",
+      "type": "scale",
+      "label": "Tipo (escala de Bristol)",
+      "min": 1,
+      "max": 7,
+      "required": true,
+      "labels": [
+        "Bolas duras separadas",
+        "Salchicha grumosa",
+        "Salchicha con grietas",
+        "Lisa y blanda",
+        "Trozos blandos",
+        "Pastosa",
+        "Líquida"
+      ]
+    },
+    {
+      "id": "urgency",
+      "type": "scale",
+      "label": "Urgencia",
+      "min": 0,
+      "max": 3,
+      "labels": ["Ninguna", "Leve", "Moderada", "Alta"]
+    },
+    {
+      "id": "pain",
+      "type": "scale",
+      "label": "Dolor o esfuerzo",
+      "min": 0,
+      "max": 3,
+      "labels": ["Ninguno", "Leve", "Moderado", "Alto"]
+    },
+    {
+      "id": "incomplete",
+      "type": "boolean",
+      "label": "Evacuación incompleta"
+    },
+    {
+      "id": "observations",
+      "type": "multiselect",
+      "label": "Observaciones",
+      "editable": true,
+      "options": ["Sangre", "Mucosidad", "Color raro", "Muchos gases"]
+    }
+  ],
+  "charts": [
+    {"field": "bristol", "aggregate": "avg", "label": "Bristol medio diario"},
+    {"aggregate": "count", "label": "Deposiciones por día", "type": "bar"}
+  ]
+}

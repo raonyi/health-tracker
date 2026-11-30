@@ -1,0 +1,29 @@
+{
+  "id": "weight",
+  "label": "Peso",
+  "icon": "⚖️",
+  "frequency": "event",
+  "order": 3,
+  "fields": [
+    {
+      "id": "kg",
+      "type": "number",
+      "label": "Peso",
+      "unit": "kg",
+      "min": 30,
+      "max": 250,
+      "step": 0.1,
+      "required": true
+    },
+    {
+      "id": "condition",
+      "type": "select",
+      "label": "Condiciones",
+      "options": ["En ayunas tras ir al baño", "Otro momento"],
+      "default": "En ayunas tras ir al baño"
+    }
+  ],
+  "charts": [
+    {"field": "kg", "aggregate": "last", "label": "Peso", "moving_average": 7}
+  ]
+}

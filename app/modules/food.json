@@ -1,0 +1,56 @@
+{
+  "id": "food",
+  "label": "Comida",
+  "icon": "🍽️",
+  "frequency": "event",
+  "order": 1,
+  "favorites": true,
+  "fields": [
+    {
+      "id": "meal",
+      "type": "select",
+      "label": "Toma",
+      "options": ["Desayuno", "Media mañana", "Comida", "Merienda", "Cena", "Picoteo", "Bebida"],
+      "default_by_hour": [[0, "Picoteo"], [5, "Desayuno"], [11, "Media mañana"], [13, "Comida"], [17, "Merienda"], [20, "Cena"], [23, "Picoteo"]]
+    },
+    {
+      "id": "description",
+      "type": "text",
+      "label": "Descripción",
+      "required": true,
+      "autocomplete": true
+    },
+    {
+      "id": "tags",
+      "type": "multiselect",
+      "label": "Etiquetas",
+      "editable": true,
+      "options": [
+        "Lácteos", "Gluten", "Picante", "Frito/graso", "Legumbres", "Café", "Alcohol",
+        "Fruta/verdura cruda", "Ultraprocesado", "Azúcar/dulces", "Carne roja", "Embutido",
+        "Edulcorantes", "Cebolla/ajo", "Bebida con gas"
+      ]
+    },
+    {
+      "id": "amount",
+      "type": "select",
+      "label": "Cantidad",
+      "options": ["Poco", "Normal", "Mucho"],
+      "default": "Normal"
+    },
+    {
+      "id": "place",
+      "type": "select",
+      "label": "Lugar",
+      "options": ["Casa", "Fuera"],
+      "default": "Casa"
+    },
+    {
+      "id": "symptoms",
+      "type": "multiselect",
+      "label": "Síntomas",
+      "editable": true,
+      "options": ["Hinchazón", "Gases", "Dolor abdominal", "Retortijones", "Ardor/reflujo", "Náuseas"]
+    }
+  ]
+}

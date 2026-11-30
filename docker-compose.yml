@@ -1,0 +1,11 @@
+services:
+  health-tracker:
+    build: .
+    container_name: health-tracker
+    ports:
+      - "8765:8000"
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=Europe/Madrid
+    restart: unless-stopped

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f7d6d">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Salud">
+  <title>Diario de salud</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="stylesheet" href="/static/app.css?v={{ version }}">
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand">Diario de salud</a>
+  </header>
+  <main id="view" aria-live="polite"></main>
+  <nav class="tabbar">
+    <a href="#/" data-route="home"><span aria-hidden="true">🏠</span><span data-t="nav.home">Inicio</span></a>
+    <a href="#/history" data-route="history"><span aria-hidden="true">📅</span><span data-t="nav.history">Historial</span></a>
+    <a href="#/analysis" data-route="analysis"><span aria-hidden="true">📈</span><span data-t="nav.analysis">Análisis</span></a>
+    <a href="#/settings" data-route="settings"><span aria-hidden="true">⚙️</span><span data-t="nav.settings">Ajustes</span></a>
+  </nav>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script>window.APP_VERSION = "{{ version }}";</script>
+  <script src="/static/app.js?v={{ version }}" defer></script>
+</body>
+</html>
