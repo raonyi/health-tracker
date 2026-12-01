@@ -81,6 +81,21 @@ def test_bowel_scale_and_number_rounding(client):
     assert r.get_json()["data"]["kg"] == 72.5
 
 
+def test_weight_body_composition_is_optional(client):
+    # An entry made before the new fields existed keeps working unchanged.
+    old = post(client, module="weight", ts="2026-11-29T08:00", data={"kg": 72.4}).get_json()
+    assert client.get(f"/api/entries/{old['id']}").get_json()["data"] == {"kg": 72.4}
+    full = post(client, module="weight", ts="2026-11-30T08:00", data={
+        "kg": 72.1, "bmi": 23.14, "body_fat": 21.3, "muscle": "54,2", "bmr": 1620.4, "visceral_fat": 7.5})
+    assert full.status_code == 201
+    assert full.get_json()["data"] == {"kg": 72.1, "bmi": 23.1, "body_fat": 21.3, "muscle": 54.2,
+                                       "bmr": 1620, "visceral_fat": 7.5}
+    bad = post(client, module="weight", ts="2026-11-30T09:00", data={"kg": 72, "body_fat": 90})
+    assert bad.get_json()["fields"] == {"body_fat": "above_max"}
+    csv = client.get("/api/export/weight.csv").get_data(as_text=True)
+    assert "IMC;Grasa corporal;Masa muscular;Metabolismo basal;Grasa visceral" in csv
+
+
 def test_daily_module_one_per_day(client):
     first = post(client, module="sleep", ts="2026-11-30", data={"hours": 7.5})
     assert first.status_code == 201
@@ -197,11 +212,11 @@ def test_analysis_endpoints(client):
         post(client, module="sleep", ts=f"{d}", data={"hours": 7})
     evo = client.get("/api/analysis/evolution?period=7").get_json()
     assert len(evo["days"]) == 7
-    labels = [c["label"] for c in evo["charts"]]
-    assert labels == ["Bristol medio diario", "Deposiciones por día", "Peso", "Horas de sueño"]
-    weight = evo["charts"][2]
+    charts = [c for c in evo["charts"] if c["has_data"]]
+    assert [c["label"] for c in charts] == ["Bristol medio diario", "Deposiciones por día", "Peso", "Horas de sueño"]
+    weight = charts[2]
     assert weight["values"][-1] == 70 and weight["moving_average"][-1] == 71
-    count = evo["charts"][1]
+    count = charts[1]
     assert count["values"][-3:] == [1, 1, 1] and count["values"][0] == 0
     fb = client.get("/api/analysis/food-bowel?period=30&window=12-48").get_json()
     assert fb["rows"][0]["tag"] == "Gluten" and fb["rows"][0]["bowels"] == 2

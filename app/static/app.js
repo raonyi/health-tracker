@@ -309,6 +309,14 @@
     delete form.values.note;
     if (!entry) Object.assign(form.values, initialValues(module, form.ts));
 
+    // Latest entry of this module, used as the starting point of number steppers.
+    form.last = {};
+    if (module.fields.some((f) => f.type === "number")) {
+      const latest = await api("GET", `/api/entries?module=${module.id}&limit=1`);
+      if (!isCurrent()) return;
+      if (latest.entries.length) form.last = latest.entries[0].data;
+    }
+
     const fieldsBox = el("div", { class: "fields" });
     const errorBox = el("p", { class: "error-box", hidden: true });
 
@@ -472,8 +480,11 @@
           oninput: (e) => setValue(form, field, e.target.value === "" ? undefined : Number(e.target.value)),
         });
         const bump = (dir) => {
-          let current = input.value === "" ? (field.default !== undefined ? field.default : field.min || 0) : Number(input.value);
-          let next = Number((current + dir * step).toFixed(decimals));
+          // From an empty box, start at the last recorded value rather than at the minimum.
+          const last = form.last[field.id];
+          const start = typeof last === "number" ? last : field.default !== undefined ? field.default : field.min || 0;
+          const current = input.value === "" ? start : Number(input.value);
+          let next = Number((current + (input.value === "" ? 0 : dir * step)).toFixed(decimals));
           if (field.min !== undefined) next = Math.max(field.min, next);
           if (field.max !== undefined) next = Math.min(field.max, next);
           input.value = String(next);

@@ -16,6 +16,49 @@
       "required": true
     },
     {
+      "id": "bmi",
+      "type": "number",
+      "label": "IMC",
+      "min": 10,
+      "max": 70,
+      "step": 0.1
+    },
+    {
+      "id": "body_fat",
+      "type": "number",
+      "label": "Grasa corporal",
+      "unit": "%",
+      "min": 1,
+      "max": 75,
+      "step": 0.1
+    },
+    {
+      "id": "muscle",
+      "type": "number",
+      "label": "Masa muscular",
+      "unit": "kg",
+      "min": 5,
+      "max": 150,
+      "step": 0.1
+    },
+    {
+      "id": "bmr",
+      "type": "number",
+      "label": "Metabolismo basal",
+      "unit": "kcal",
+      "min": 500,
+      "max": 5000,
+      "step": 1
+    },
+    {
+      "id": "visceral_fat",
+      "type": "number",
+      "label": "Grasa visceral",
+      "min": 1,
+      "max": 60,
+      "step": 0.5
+    },
+    {
       "id": "condition",
       "type": "select",
       "label": "Condiciones",
@@ -24,6 +67,11 @@
     }
   ],
   "charts": [
-    {"field": "kg", "aggregate": "last", "label": "Peso", "moving_average": 7}
+    {"field": "kg", "aggregate": "last", "label": "Peso", "moving_average": 7},
+    {"field": "body_fat", "aggregate": "last", "label": "Grasa corporal", "moving_average": 7},
+    {"field": "muscle", "aggregate": "last", "label": "Masa muscular", "moving_average": 7},
+    {"field": "visceral_fat", "aggregate": "last", "label": "Grasa visceral"},
+    {"field": "bmi", "aggregate": "last", "label": "IMC"},
+    {"field": "bmr", "aggregate": "last", "label": "Metabolismo basal"}
   ]
 }
