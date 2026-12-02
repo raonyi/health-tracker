@@ -159,6 +159,8 @@ def validate_module(raw):
         "order": int(raw.get("order", 100)),
         "note": bool(raw.get("note", True)),
         "favorites": bool(raw.get("favorites", False)),
+        # Optional guidance for the voice endpoint's LLM (e.g. which day a daily entry belongs to).
+        "hint": str(raw.get("hint", "")).strip(),
         "fields": fields,
         "charts": [_validate_chart(c, fields_by_id) for c in raw_charts],
     }

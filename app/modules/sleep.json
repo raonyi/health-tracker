@@ -4,6 +4,7 @@
   "icon": "😴",
   "frequency": "daily",
   "order": 4,
+  "hint": "La fecha es el día en que te levantas: «anoche dormí 7 horas» se anota en la fecha de hoy.",
   "fields": [
     {
       "id": "hours",

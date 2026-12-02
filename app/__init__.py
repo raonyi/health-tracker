@@ -10,6 +10,7 @@ from flask import Flask, render_template
 
 from . import db
 from .backup import start_backup_thread
+from .llm import LLMClient
 from .modules import load_modules, seed_options
 
 VERSION = "1.0.0"
@@ -30,6 +31,15 @@ def create_app(config=None):
         BACKUP_KEEP=int(os.environ.get("BACKUP_KEEP", 14)),
         BACKUPS_ENABLED=os.environ.get("BACKUPS_ENABLED", "1") == "1",
         JSON_AS_ASCII=False,
+        APP_TIMEZONE=os.environ.get("APP_TIMEZONE") or "Europe/Madrid",
+        # Voice entry (POST /api/voice). Empty values count as unset.
+        VOICE_TOKEN=os.environ.get("VOICE_TOKEN") or None,
+        LLM_CLIENT=LLMClient.from_settings(
+            base_url=os.environ.get("LLM_BASE_URL"),
+            api_key=os.environ.get("LLM_API_KEY"),
+            model=os.environ.get("LLM_MODEL"),
+            timeout=os.environ.get("LLM_TIMEOUT"),
+        ),
     )
     if config:
         app.config.update(config)
@@ -55,7 +65,12 @@ def create_app(config=None):
     app.teardown_appcontext(db.close_db)
 
     from .api import bp as api_bp
+    from .voice import bp as voice_bp
     app.register_blueprint(api_bp)
+    app.register_blueprint(voice_bp)
+    if app.config["LLM_CLIENT"]:
+        client = app.config["LLM_CLIENT"]
+        logging.getLogger(__name__).info("Voice entry enabled: %s at %s", client.model, client.base_url)
 
     @app.get("/")
     def index():

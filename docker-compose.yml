@@ -8,4 +8,11 @@ services:
       - ./data:/data
     environment:
       - TZ=Europe/Madrid
+      - APP_TIMEZONE=Europe/Madrid
+      # Read from .env when it exists (see env.example); empty otherwise.
+      - LLM_BASE_URL=${LLM_BASE_URL:-https://api.eu.mistral.ai/v1}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - LLM_MODEL=${LLM_MODEL:-mistral-small-latest}
+      - LLM_TIMEOUT=${LLM_TIMEOUT:-20}
+      - VOICE_TOKEN=${VOICE_TOKEN:-}
     restart: unless-stopped

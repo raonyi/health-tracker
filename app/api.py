@@ -112,10 +112,8 @@ def health():
     return jsonify({"status": "ok", "version": current_app.config["VERSION"]})
 
 
-@bp.get("/config")
-def config():
-    """Module definitions with the current editable options, plus app settings."""
-    conn = get_db()
+def modules_with_live_options(conn):
+    """Copies of every module with an 'enabled' flag and editable options read from the DB."""
     disabled = disabled_modules(conn)
     out = []
     for module in modules().values():
@@ -125,9 +123,15 @@ def config():
             if field["type"] in ("select", "multiselect") and field.get("editable"):
                 field["options"] = [o["value"] for o in options_for(conn, module["id"], field["id"])]
         out.append(module)
+    return out
+
+
+@bp.get("/config")
+def config():
+    """Module definitions with the current editable options, plus app settings."""
     return jsonify({
         "version": current_app.config["VERSION"],
-        "modules": out,
+        "modules": modules_with_live_options(get_db()),
         "module_errors": current_app.config["MODULE_ERRORS"],
         "data_dir": current_app.config["DATA_DIR"],
     })
@@ -211,13 +215,19 @@ def create_entry():
         existing = find_daily(conn, module["id"], ts)
         if existing:
             return jsonify({"error": "exists", "id": existing}), 409
+    entry_id = insert_entry(conn, module["id"], ts, data)
+    conn.commit()
+    return jsonify(_load(conn, entry_id)), 201
+
+
+def insert_entry(conn, module_id, ts, data):
+    """Insert an already validated entry without committing. Returns its id."""
     stamp = now_iso()
     cur = conn.execute(
         "INSERT INTO entries (module, ts, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
-        (module["id"], ts, json.dumps(data, ensure_ascii=False), stamp, stamp),
+        (module_id, ts, json.dumps(data, ensure_ascii=False), stamp, stamp),
     )
-    conn.commit()
-    return jsonify(_load(conn, cur.lastrowid)), 201
+    return cur.lastrowid
 
 
 def _load(conn, entry_id):

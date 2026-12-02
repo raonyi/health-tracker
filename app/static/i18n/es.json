@@ -120,5 +120,25 @@
   "export.ts": "Fecha",
   "export.note": "Nota",
   "export.yes": "Sí",
-  "export.no": "No"
+    "export.no": "No",
+
+  "voice.saved": "Anotado: {items}",
+  "voice.item_time": "{what} a las {time}",
+  "voice.item_day_time": "{what}, {day} a las {time}",
+  "voice.item_day": "{what} ({day})",
+  "voice.today": "hoy",
+  "voice.yesterday": "ayer",
+  "voice.months": "ene feb mar abr may jun jul ago sep oct nov dic",
+  "voice.problem": "{module}, {field}: {error}",
+  "voice.invalid": "No se ha guardado nada. {details}.",
+  "voice.exists": "No se ha guardado nada: ya hay un registro de {module} para {day}. Edítalo desde la app.",
+  "voice.not_understood": "No he entendido qué anotar. Prueba con algo como «me acabo de tomar un café» o «peso 78,2».",
+  "voice.not_understood_reason": "No se ha guardado nada: {reason}",
+  "voice.empty": "Falta el texto que hay que anotar.",
+  "voice.too_long": "El texto es demasiado largo (máximo {max} caracteres).",
+  "voice.unauthorized": "Falta el token de voz o no es correcto.",
+  "voice.not_configured": "La entrada por voz no está configurada: falta LLM_API_KEY en el fichero .env.",
+  "voice.llm_timeout": "El servicio de IA ha tardado demasiado en responder. No se ha guardado nada; inténtalo de nuevo.",
+  "voice.llm_bad_response": "El servicio de IA ha devuelto una respuesta que no se puede usar. No se ha guardado nada.",
+  "voice.llm_error": "No se ha podido contactar con el servicio de IA. No se ha guardado nada; inténtalo de nuevo."
 }
