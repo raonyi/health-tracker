@@ -1,6 +1,6 @@
 {
-  "name": "Diario de salud",
-  "short_name": "Salud",
+  "name": "Health-Tracker",
+  "short_name": "Health-Tracker",
   "lang": "es",
   "start_url": "/",
   "scope": "/",
