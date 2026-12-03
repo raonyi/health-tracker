@@ -250,5 +250,5 @@ def test_backup_rotation(app, tmp_path):
 
 def test_index_served(client):
     r = client.get("/")
-    assert r.status_code == 200 and b"Diario de salud" in r.data
+    assert r.status_code == 200 and b"Health Tracker" in r.data
     assert client.get("/manifest.webmanifest").status_code == 200
