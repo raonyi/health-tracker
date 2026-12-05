@@ -4,7 +4,7 @@ import logging
 import sqlite3
 import threading
 import time
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -49,3 +49,19 @@ def start_backup_thread(db_path, backup_dir, keep=14):
     thread = threading.Thread(target=loop, name="backup", daemon=True)
     thread.start()
     return thread
+
+
+def make_pre_migration_backup(db_path, backup_dir):
+    """One-off copy taken before a data migration. Never pruned by the daily rotation."""
+    backup_dir = Path(backup_dir)
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    target = backup_dir / f"pre-migration-{datetime.now():%Y-%m-%d-%H%M%S}.db"
+    src = sqlite3.connect(db_path)
+    dst = sqlite3.connect(target)
+    try:
+        src.backup(dst)
+    finally:
+        dst.close()
+        src.close()
+    log.info("Pre-migration backup written to %s", target)
+    return target

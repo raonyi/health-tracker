@@ -179,7 +179,10 @@ docker compose restart
 ```
 
 Old entries keep working when you add fields; they simply don't have the new
-value. Invalid files are skipped and listed under **Ajustes → Módulos con errores**.
+value. If you change a module from `daily` to `event`, its old date-only entries
+get a time on the next start (the time they were written when that was the same
+day, 12:00 otherwise), after a one-off copy of the database is saved as
+`data/backups/pre-migration-*.db`. Invalid files are skipped and listed under **Ajustes → Módulos con errores**.
 
 Example:
 

@@ -252,3 +252,48 @@ def test_index_served(client):
     r = client.get("/")
     assert r.status_code == 200 and b"Health Tracker" in r.data
     assert client.get("/manifest.webmanifest").status_code == 200
+
+
+# ------------------------------------------------------------ journal: several notes per day
+
+def test_journal_allows_several_timed_notes_per_day(client):
+    for ts in ("2026-12-05T09:15", "2026-12-05T21:40"):
+        r = post(client, module="journal", ts=ts, data={"text": f"nota {ts}"})
+        assert r.status_code == 201, r.get_json()
+    assert post(client, module="journal", ts="2026-12-05", data={"text": "sin hora"}).status_code == 400
+    listed = client.get("/api/entries?module=journal&from=2026-12-05&to=2026-12-05").get_json()["entries"]
+    assert [e["ts"] for e in listed] == ["2026-12-05T21:40", "2026-12-05T09:15"]
+
+
+def test_old_daily_journal_entries_get_a_time(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("BACKUPS_ENABLED", "0")
+    create_app()  # creates the schema
+    import sqlite3
+    conn = sqlite3.connect(tmp_path / "health.db")
+    rows = [
+        # written the same day -> keeps the time it was written
+        ("journal", "2026-11-30", '{"text": "día tranquilo"}', "2026-11-30T22:15:03", "2026-11-30T22:15:03"),
+        # written a later day -> fallback time
+        ("journal", "2026-11-29", '{"text": "olvidé anotarlo"}', "2026-11-30T08:00:00", "2026-11-30T08:00:00"),
+        # daily modules keep their date-only timestamps
+        ("sleep", "2026-11-30", '{"hours": 7}', "2026-11-30T08:00:00", "2026-11-30T08:00:00"),
+    ]
+    conn.executemany("INSERT INTO entries (module, ts, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?)", rows)
+    conn.commit()
+    conn.close()
+
+    client = create_app().test_client()
+    entries = {e["data"].get("text", e["module"]): e for e in client.get("/api/entries").get_json()["entries"]}
+    assert entries["día tranquilo"]["ts"] == "2026-11-30T22:15"
+    assert entries["olvidé anotarlo"]["ts"] == "2026-11-29T12:00"
+    assert entries["sleep"]["ts"] == "2026-11-30"
+    backups = list((tmp_path / "backups").glob("pre-migration-*.db"))
+    assert len(backups) == 1
+    # The migrated entry can be edited and a second note added the same day.
+    e = entries["día tranquilo"]
+    assert client.put(f"/api/entries/{e['id']}", json={"ts": e["ts"], "data": {"text": "editado"}}).status_code == 200
+    assert post(client, module="journal", ts="2026-11-30T23:00", data={"text": "otra"}).status_code == 201
+    # Restarting does nothing more: no new backup.
+    create_app()
+    assert len(list((tmp_path / "backups").glob("pre-migration-*.db"))) == 1

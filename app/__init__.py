@@ -9,9 +9,9 @@ from pathlib import Path
 from flask import Flask, render_template
 
 from . import db
-from .backup import start_backup_thread
+from .backup import make_pre_migration_backup, start_backup_thread
 from .llm import LLMClient
-from .modules import load_modules, seed_options
+from .modules import add_time_to_dateless_events, count_dateless_events, load_modules, seed_options
 
 VERSION = "1.0.0"
 APP_DIR = Path(__file__).resolve().parent
@@ -59,6 +59,10 @@ def create_app(config=None):
     conn = db.connect(app.config["DB_PATH"])
     try:
         seed_options(conn, modules)
+        if count_dateless_events(conn, modules):
+            # Keep an untouched copy before changing stored timestamps.
+            make_pre_migration_backup(app.config["DB_PATH"], app.config["BACKUP_DIR"])
+            add_time_to_dateless_events(conn, modules)
     finally:
         conn.close()
 

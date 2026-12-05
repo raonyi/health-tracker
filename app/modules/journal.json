@@ -2,14 +2,14 @@
   "id": "journal",
   "label": "Diario",
   "icon": "📋",
-  "frequency": "daily",
+  "frequency": "event",
   "order": 5,
   "note": false,
   "fields": [
     {
       "id": "text",
       "type": "longtext",
-      "label": "Notas del día",
+      "label": "Nota",
       "required": true
     }
   ]

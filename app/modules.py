@@ -214,3 +214,42 @@ def seed_options(conn, modules):
             [(module_id, field["id"], value, i) for i, value in enumerate(field["options"])],
         )
     conn.commit()
+
+
+def _event_module_ids(modules):
+    return [m["id"] for m in modules.values() if m["frequency"] == "event"]
+
+
+def count_dateless_events(conn, modules):
+    """Entries of event modules stored with a date only (e.g. a module that used to be daily)."""
+    ids = _event_module_ids(modules)
+    if not ids:
+        return 0
+    return conn.execute(
+        f"SELECT COUNT(*) FROM entries WHERE module IN ({','.join('?' * len(ids))}) AND length(ts) = 10",
+        ids,
+    ).fetchone()[0]
+
+
+def add_time_to_dateless_events(conn, modules, fallback_time="12:00"):
+    """Give a time to event entries stored with a date only.
+
+    When a module changes from daily to event (like the journal did), its old
+    entries have 'YYYY-MM-DD'. They get the time they were created when that
+    was on the same day, otherwise a fixed fallback time. Returns rows updated.
+    """
+    ids = _event_module_ids(modules)
+    if not ids:
+        return 0
+    rows = conn.execute(
+        f"SELECT id, ts, created_at FROM entries WHERE module IN ({','.join('?' * len(ids))}) AND length(ts) = 10",
+        ids,
+    ).fetchall()
+    for row in rows:
+        created = row["created_at"] or ""
+        time = created[11:16] if created[:10] == row["ts"] and len(created) >= 16 else fallback_time
+        conn.execute("UPDATE entries SET ts = ? WHERE id = ?", (f"{row['ts']}T{time}", row["id"]))
+    conn.commit()
+    if rows:
+        log.info("Added a time to %d date-only entries of event modules", len(rows))
+    return len(rows)
